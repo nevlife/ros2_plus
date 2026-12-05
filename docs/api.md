@@ -154,6 +154,8 @@ output_bags:
 | `ros2 topic echo`, `hz`의 `--filter` | 식을 `eval()` 대신 허용 목록 검사기로 평가한다(CVE-2024-42002) | 메시지 필드, 문자열과 리스트 메서드, 일부 내장 함수만 쓸 수 있다. 그 밖의 식은 `ValidationException`으로 거부한다 |
 | image_transport, image_transport_plugins | 토픽 이름에서 노드 namespace를 접두어일 때만 뗀다 | namespace가 토픽보다 길어도 노드가 죽지 않는다. namespace 밖 절대 토픽의 transport 파라미터 이름이 `p.enable_pub_plugins`처럼 된다 |
 | `ros2 topic hz`, `bw` | 발행자가 모두 reliable이면 reliable로 구독한다 | 큰 메시지(8 MiB 등)에서도 값이 나온다 |
+| `ros2 topic hz` | EventsExecutor로 메시지를 받는다(rolling ros2cli#1365) | 수 kHz 토픽의 주기를 낮게 재지 않는다 |
+| rviz | 점군의 renderable을 scene node에 붙이지 않는다(rolling rviz#1902) | 표시 방식이나 색을 바꾼 뒤 점군을 두 번 그리지 않는다. alpha가 1보다 작을 때 두 번 섞이지 않는다 |
 | launch | substitution을 직접 짠 파서로 읽고 lark는 오류 보고에만 쓴다. launch 확장은 모르는 이름이 나올 때만 하나씩 로드한다. entry point는 프로세스마다 한 번 읽는다. 이벤트 handler를 색인하고 일반 화면 출력은 묶어서 낸다. `find-pkg-share` 결과를 캐시한다 | launch 평가와 시작 시간 감소. launch 도중 설치한 패키지의 entry point는 보이지 않는다. import만으로 부작용을 내는 확장은 그 이름이 나올 때까지 로드되지 않는다 |
 | rosbag2 녹화 | 설치되지 않은 타입의 topic은 발행 노드의 `get_type_description` service로 정의를 받아 녹화한다(rmw_zenoh_cpp에서만). 분할마다 메타데이터가 커지지 않는다. 비압축 MCAP 녹화에서 payload 복사가 없다 | `ros2 bag record -a`가 그런 topic을 건너뛰지 않는다 |
 | rosbag2 재생 | 설치되지 않은 타입은 bag에 저장된 정의로 발행한다. MCAP 읽기와 재생에서 payload 복사가 없다 | 타입 패키지 없이 재생된다. 재생 CPU 감소 |
