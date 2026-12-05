@@ -165,7 +165,7 @@ output_bags:
 ## 4. 주의할 점
 
 - `ROS_EXECUTOR_CORE=1`이면 core가 guard condition의 on-trigger callback과 timer의 on-reset·schedule-change callback 칸을 쓴다. 이 칸에 사용자 callback을 따로 걸면 executor에 있는 동안 덮인다. 구독·service·client·QoS 이벤트의 callback은 2.1의 executor 칸을 써서 함께 불린다.
-- 수 MB 영상이나 점군을 한 프로세스에서 계속 주고받으면 glibc malloc이 해제한 큰 블록을 커널에 돌려주고, 다음 메시지가 그 페이지에서 page fault를 다시 낸다. CPU가 크게 늘면 프로세스 환경에 `GLIBC_TUNABLES=glibc.malloc.mmap_threshold=33554432:glibc.malloc.trim_threshold=268435456`처럼 두 값을 함께 준다. 둘 중 하나만 주면 glibc의 동적 조정이 꺼져 더 나빠질 수 있다. overlay는 원본처럼 `mallopt`를 부르지 않는다.
+- 수 MB 영상이나 점군을 한 프로세스에서 계속 주고받으면 glibc malloc이 해제한 큰 블록을 커널에 돌려주고, 다음 메시지가 그 페이지에서 page fault를 다시 낸다. CPU가 크게 늘면 프로세스 환경에 `GLIBC_TUNABLES=glibc.malloc.mmap_threshold=33554432:glibc.malloc.trim_threshold=268435456`처럼 두 값을 함께 준다. FHD rgb8 영상 30 Hz를 rclpy로 구독하면 이 설정으로 page fault가 20초에 약 270만 번에서 4번으로, 구독 프로세스의 CPU가 약 3분의 1로 줄고 RSS는 약 24 MiB 는다. 같은 조건의 rclcpp 구독과 발행자는 기본 설정에서도 page fault가 없어 차이가 없다. 둘 중 하나만 주면 glibc의 동적 조정이 꺼져 더 나빠질 수 있다. overlay는 원본처럼 `mallopt`를 부르지 않는다.
 - 이 문서의 "Jazzy에 없음" API를 쓰면 코드가 개편 overlay에 의존한다. 원본 `/opt/ros/jazzy`만으로는 빌드되지 않고, overlay로 빌드한 바이너리는 원본 위에서 심볼을 찾지 못한다.
 - 반대로 원본 헤더로 빌드한 기존 바이너리는 다시 빌드하지 않아도 overlay 위에서 돈다(ABI 유지). 이런 바이너리는 원본 loan 수명 규칙을 따른다.
 - numpy 2를 쓰면 cv_bridge를 numpy 2 헤더로 빌드해야 한다(`--cmake-args -DPython3_NumPy_INCLUDE_DIR=<numpy 2의 include 경로>`). numpy 1.26 헤더로 빌드한 cv_bridge는 numpy 2에서 import할 때 죽는다.
