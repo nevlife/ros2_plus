@@ -1,0 +1,61 @@
+repositories:
+  ros2/geometry2:
+    type: git
+    url: https://github.com/DCUSnSLab/geometry2.git
+    version: lyrical
+  ros2/launch:
+    type: git
+    url: https://github.com/DCUSnSLab/launch.git
+    version: lyrical
+  ros2/launch_ros:
+    type: git
+    url: https://github.com/DCUSnSLab/launch_ros.git
+    version: lyrical
+  ros2/rcl:
+    type: git
+    url: https://github.com/DCUSnSLab/rcl.git
+    version: lyrical
+  ros2/rclcpp:
+    type: git
+    url: https://github.com/DCUSnSLab/rclcpp.git
+    version: lyrical
+  ros2/rclpy:
+    type: git
+    url: https://github.com/DCUSnSLab/rclpy.git
+    version: lyrical
+  ros2/rmw_cyclonedds:
+    type: git
+    url: https://github.com/DCUSnSLab/rmw_cyclonedds.git
+    version: lyrical
+  ros2/rmw_zenoh:
+    type: git
+    url: https://github.com/DCUSnSLab/rmw_zenoh.git
+    version: lyrical
+  ros2/ros2cli:
+    type: git
+    url: https://github.com/DCUSnSLab/ros2cli.git
+    version: lyrical
+  ros2/rosbag2:
+    type: git
+    url: https://github.com/DCUSnSLab/rosbag2.git
+    version: lyrical
+  ros2/rviz:
+    type: git
+    url: https://github.com/DCUSnSLab/rviz.git
+    version: lyrical
+  ros2/vision_opencv:
+    type: git
+    url: https://github.com/DCUSnSLab/vision_opencv.git
+    version: lyrical
+  ros2/image_common:
+    type: git
+    url: https://github.com/DCUSnSLab/image_common.git
+    version: lyrical
+  ros2/image_transport_plugins:
+    type: git
+    url: https://github.com/DCUSnSLab/image_transport_plugins.git
+    version: lyrical
+  ros2/system_tests:
+    type: git
+    url: https://github.com/DCUSnSLab/system_tests.git
+    version: lyrical

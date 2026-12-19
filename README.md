@@ -1,6 +1,6 @@
 # ros2_plus
 
-ROS 2 Jazzy overlay.
+ROS 2 Jazzy와 Lyrical overlay.
 
 ## 원본 ROS 2와의 차이
 
@@ -8,7 +8,14 @@ ROS 2 Jazzy overlay.
 
 ## 설치
 
-Ubuntu 24.04, `/opt/ros/jazzy`, vcstool, rustup으로 설치한 cargo(rmw_zenoh의 zenoh-c 빌드용)가 필요하다.
+다음 둘 중 하나와 vcstool, rustup으로 설치한 cargo(rmw_zenoh의 zenoh-c 빌드용)가 필요하다.
+
+| 배포판 | Ubuntu | 저장소 목록 | 포크 브랜치 |
+| --- | --- | --- | --- |
+| Jazzy(`/opt/ros/jazzy`) | 24.04 | `ros2_plus.repos` | `jazzy` |
+| Lyrical(`/opt/ros/lyrical`) | 26.04 | `ros2_plus.lyrical.repos` | `lyrical` |
+
+이 저장소는 두 배포판 모두 `jazzy` 브랜치를 쓴다. `install.sh`와 `env.sh`는 설치된 배포판을 찾아 맞는 목록을 쓴다. 둘 다 설치돼 있으면 `ROS2_PLUS_DISTRO=lyrical`처럼 정한다. 워크스페이스는 배포판마다 따로 만든다.
 
 ```bash
 mkdir -p ~/ros2_plus_ws
@@ -18,11 +25,11 @@ ros2_plus/install.sh
 source ros2_plus/env.sh
 ```
 
-`install.sh`는 아래 절차를 그대로 실행한다. 저장소를 `src`에 받고, rosdep으로 의존성을 설치한 뒤 빌드한다. 동시에 빌드하는 패키지 수는 `BUILD_JOBS`(기본은 CPU 수의 절반)로 정한다. 셸마다 `source ros2_plus/env.sh`를 불러온다. `env.sh`는 `/opt/ros/jazzy`와 이 워크스페이스를 불러오고, zenoh-c를 다시 빌드할 때 쓰도록 `~/.cargo/bin`을 `PATH`에 넣는다. 워크스페이스 위치가 이 구조와 다르면 `ROS2_PLUS_WS`로 정한다.
+`install.sh`는 아래 절차를 그대로 실행한다. 저장소를 `src`에 받고, rosdep으로 의존성을 설치한 뒤 빌드한다. 동시에 빌드하는 패키지 수는 `BUILD_JOBS`(기본은 CPU 수의 절반)로 정한다. 셸마다 `source ros2_plus/env.sh`를 불러온다. `env.sh`는 `/opt/ros/<배포판>`과 이 워크스페이스를 불러오고, zenoh-c를 다시 빌드할 때 쓰도록 `~/.cargo/bin`을 `PATH`에 넣는다. 워크스페이스 위치가 이 구조와 다르면 `ROS2_PLUS_WS`로 정한다.
 
-numpy 2가 필요한 노드가 있으면 `WITH_NUMPY2=1 ros2_plus/install.sh`로 설치한다. 이 경우 numpy 2 가상 환경 `.venv_np2`를 만들고, cv_bridge를 numpy 2 헤더로 다시 빌드한다. numpy 2 헤더로 빌드한 cv_bridge는 numpy 1과 2에서 모두 돈다. numpy 2로 노드를 띄울 셸에서는 `source ros2_plus/env.sh numpy2`를 불러온다. apt의 `python3-opencv`는 numpy 1용이라 이 환경에서는 pip의 opencv-python을 쓴다. 이 환경은 시스템 Python 패키지도 함께 보는데, apt의 scipy처럼 numpy 1용으로 빌드된 패키지는 numpy 2에서 import하지 못할 수 있다.
+Lyrical은 시스템 numpy가 이미 2라서 이 문단이 필요 없다. Jazzy에서 numpy 2가 필요한 노드가 있으면 `WITH_NUMPY2=1 ros2_plus/install.sh`로 설치한다. 이 경우 numpy 2 가상 환경 `.venv_np2`를 만들고, cv_bridge를 numpy 2 헤더로 다시 빌드한다. numpy 2 헤더로 빌드한 cv_bridge는 numpy 1과 2에서 모두 돈다. numpy 2로 노드를 띄울 셸에서는 `source ros2_plus/env.sh numpy2`를 불러온다. apt의 `python3-opencv`는 numpy 1용이라 이 환경에서는 pip의 opencv-python을 쓴다. 이 환경은 시스템 Python 패키지도 함께 보는데, apt의 scipy처럼 numpy 1용으로 빌드된 패키지는 numpy 2에서 import하지 못할 수 있다.
 
-손으로 설치하려면 다음을 실행한다.
+손으로 설치하려면 다음을 실행한다. Lyrical이면 목록을 `ros2_plus.lyrical.repos`로, `jazzy`로 적힌 배포판 이름을 `lyrical`로 바꾼다. `git clone -b jazzy`는 그대로 둔다.
 
 ```bash
 mkdir -p ~/ros2_plus_ws/src

@@ -1,6 +1,6 @@
 # ros2_plus 미출시
 
-기준: ROS 2 Jazzy overlay, [ros2_plus.repos](../../ros2_plus.repos)의 포크 `jazzy` 브랜치.
+기준: ROS 2 Jazzy overlay, [ros2_plus.repos](../../ros2_plus.repos)의 포크 `jazzy` 브랜치. Lyrical은 [ros2_plus.lyrical.repos](../../ros2_plus.lyrical.repos)의 `lyrical` 브랜치다.
 
 <!--
   변경을 커밋할 때마다 여기에 한 줄을 더한다. 형식은 template.md를 따른다.
@@ -55,6 +55,7 @@
 - `system_tests`: 개편 스위치별 기대값과 개편 기능 시험 `test_overhaul`
 - `install.sh`: 저장소 받기, rosdep, 빌드를 한 번에 한다. `WITH_NUMPY2=1`이면 numpy 2 가상 환경을 만들고 cv_bridge를 numpy 2 헤더로 다시 빌드한다
 - `env.sh`: Jazzy와 워크스페이스를 불러오고 zenoh-c 빌드에 쓰는 rustup cargo를 `PATH`에 넣는다. `numpy2` 인자로 numpy 2 가상 환경을 켠다
+- `install.sh`, `env.sh`: Jazzy와 Lyrical 가운데 설치된 배포판을 찾아 맞는 목록으로 설치한다. `ROS2_PLUS_DISTRO`로 정할 수 있다
 - 저장소 목록: ros2_rust(rclrs), rosidl_runtime_rs, rosidl_rust를 뺐다. Rust 클라이언트 라이브러리는 지원하지 않는다
 
 ## 호환성이 깨지는 변경
