@@ -12,15 +12,15 @@ ROS 2 Jazzy와 Lyrical overlay.
 
 | 배포판 | Ubuntu | 저장소 목록 | 포크 브랜치 |
 | --- | --- | --- | --- |
-| Jazzy(`/opt/ros/jazzy`) | 24.04 | `ros2_plus.repos` | `jazzy` |
+| Jazzy(`/opt/ros/jazzy`) | 24.04 | `ros2_plus.jazzy.repos` | `jazzy` |
 | Lyrical(`/opt/ros/lyrical`) | 26.04 | `ros2_plus.lyrical.repos` | `lyrical` |
 
-이 저장소는 두 배포판 모두 `jazzy` 브랜치를 쓴다. `install.sh`와 `env.sh`는 설치된 배포판을 찾아 맞는 목록을 쓴다. 둘 다 설치돼 있으면 `ROS2_PLUS_DISTRO=lyrical`처럼 정한다. 워크스페이스는 배포판마다 따로 만든다.
+이 저장소는 `main` 브랜치 하나로 두 배포판을 지원한다. 옛 `jazzy` 브랜치는 갱신하지 않는다. `install.sh`와 `env.sh`는 설치된 배포판을 찾아 맞는 목록을 쓴다. 둘 다 설치돼 있으면 `ROS2_PLUS_DISTRO=lyrical`처럼 정한다. 워크스페이스는 배포판마다 따로 만든다.
 
 ```bash
 mkdir -p ~/ros2_plus_ws
 cd ~/ros2_plus_ws
-git clone -b jazzy <URL> ros2_plus
+git clone -b main <URL> ros2_plus
 ros2_plus/install.sh
 source ros2_plus/env.sh
 ```
@@ -29,13 +29,13 @@ source ros2_plus/env.sh
 
 Lyrical은 시스템 numpy가 이미 2라서 이 문단이 필요 없다. Jazzy에서 numpy 2가 필요한 노드가 있으면 `WITH_NUMPY2=1 ros2_plus/install.sh`로 설치한다. 이 경우 numpy 2 가상 환경 `.venv_np2`를 만들고, cv_bridge를 numpy 2 헤더로 다시 빌드한다. numpy 2 헤더로 빌드한 cv_bridge는 numpy 1과 2에서 모두 돈다. numpy 2로 노드를 띄울 셸에서는 `source ros2_plus/env.sh numpy2`를 불러온다. apt의 `python3-opencv`는 numpy 1용이라 이 환경에서는 pip의 opencv-python을 쓴다. 이 환경은 시스템 Python 패키지도 함께 보는데, apt의 scipy처럼 numpy 1용으로 빌드된 패키지는 numpy 2에서 import하지 못할 수 있다.
 
-손으로 설치하려면 다음을 실행한다. Lyrical이면 목록을 `ros2_plus.lyrical.repos`로, `jazzy`로 적힌 배포판 이름을 `lyrical`로 바꾼다. `git clone -b jazzy`는 그대로 둔다.
+손으로 설치하려면 다음을 실행한다. Lyrical이면 목록을 `ros2_plus.lyrical.repos`로, `jazzy`로 적힌 배포판 이름을 `lyrical`로 바꾼다.
 
 ```bash
 mkdir -p ~/ros2_plus_ws/src
 cd ~/ros2_plus_ws
-git clone -b jazzy <URL> ros2_plus
-vcs import src < ros2_plus/ros2_plus.repos
+git clone -b main <URL> ros2_plus
+vcs import src < ros2_plus/ros2_plus.jazzy.repos
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src --rosdistro jazzy -y --skip-keys "cargo rmw_connextdds"
 colcon build --base-paths src --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo

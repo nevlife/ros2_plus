@@ -13,8 +13,7 @@ set -euo pipefail
 HERE="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WS="$(cd -P "$HERE/.." && pwd)"
 source "$HERE/distro.sh"
-if [ "$ROS2_PLUS_DISTRO" = jazzy ]; then list=ros2_plus.repos; else list=ros2_plus.$ROS2_PLUS_DISTRO.repos; fi
-REPOS="${REPOS:-$HERE/$list}"
+REPOS="${REPOS:-$HERE/ros2_plus.$ROS2_PLUS_DISTRO.repos}"
 JOBS="${BUILD_JOBS:-$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))}"
 
 for tool in vcs rosdep cargo git python3; do

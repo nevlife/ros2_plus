@@ -1,6 +1,6 @@
 # ROS 2 Jazzy 개편 API 개요
 
-이 문서는 개편 overlay(`/opt/ros/jazzy` 위의 `ws`)가 원본 Jazzy에 더하거나 바꾼 것을 사용자 쪽에서 정리한다. 이름은 각 포크의 `jazzy` 브랜치 코드에서 확인했다. 저장소 목록은 [ros2_plus.repos](../ros2_plus.repos)에 있다.
+이 문서는 개편 overlay(`/opt/ros/jazzy` 위의 `ws`)가 원본 Jazzy에 더하거나 바꾼 것을 사용자 쪽에서 정리한다. 이름은 각 포크의 `jazzy` 브랜치 코드에서 확인했다. 저장소 목록은 [ros2_plus.jazzy.repos](../ros2_plus.jazzy.repos)에 있다.
 
 - "Jazzy에 없음"은 원본 Jazzy에 없는 API다. 이 API를 부르는 코드는 개편 overlay가 있어야 빌드되고 실행된다.
 - 표시가 없는 항목은 원본에 있는 이름이고, 동작이나 지원 범위만 바뀌었다.
