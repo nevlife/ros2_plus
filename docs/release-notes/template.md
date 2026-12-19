@@ -1,6 +1,6 @@
 # ros2_plus <버전>
 
-기준: ROS 2 Jazzy overlay, [ros2_plus.jazzy.repos](../../ros2_plus.jazzy.repos)의 포크 커밋 `<커밋 또는 태그>`.
+기준: ROS 2 Jazzy와 Lyrical overlay, [ros2_plus.jazzy.repos](../../ros2_plus.jazzy.repos)와 [ros2_plus.lyrical.repos](../../ros2_plus.lyrical.repos)의 포크 커밋 `<커밋 또는 태그>`.
 
 <!--
   출시할 때 unreleased.md를 <버전>.md로 옮기고 이 템플릿으로 unreleased.md를 새로 만든다.

@@ -1,8 +1,8 @@
-# ROS 2 Jazzy 개편 API 개요
+# ROS 2 Jazzy와 Lyrical 개편 API 개요
 
-이 문서는 개편 overlay(`/opt/ros/jazzy` 위의 `ws`)가 원본 Jazzy에 더하거나 바꾼 것을 사용자 쪽에서 정리한다. 이름은 각 포크의 `jazzy` 브랜치 코드에서 확인했다. 저장소 목록은 [ros2_plus.jazzy.repos](../ros2_plus.jazzy.repos)에 있다.
+이 문서는 개편 overlay(`/opt/ros/<배포판>` 위의 워크스페이스)가 원본에 더하거나 바꾼 것을 사용자 쪽에서 정리한다. 이름은 각 포크의 `jazzy`와 `lyrical` 브랜치 코드에서 확인했다. Lyrical에서 다른 것은 3절 끝에 모았다. 저장소 목록은 [ros2_plus.jazzy.repos](../ros2_plus.jazzy.repos)와 [ros2_plus.lyrical.repos](../ros2_plus.lyrical.repos)에 있다.
 
-- "Jazzy에 없음"은 원본 Jazzy에 없는 API다. 이 API를 부르는 코드는 개편 overlay가 있어야 빌드되고 실행된다.
+- "Jazzy에 없음"은 원본 Jazzy에 없는 API다. 따로 적지 않으면 원본 Lyrical에도 없다. 이 API를 부르는 코드는 개편 overlay가 있어야 빌드되고 실행된다.
 - 표시가 없는 항목은 원본에 있는 이름이고, 동작이나 지원 범위만 바뀌었다.
 - 기존 공개 구조체 배치와 export 심볼은 바꾸지 않았다. 원본 헤더로 빌드한 바이너리는 overlay 위에서 그대로 돈다.
 - 함수 시그니처, 인자, 반환값은 이 문서에 옮겨 적지 않는다. 코드에서 생성한 참조를 본다(아래).
@@ -19,11 +19,20 @@ rosdoc2 build -p src/ros2/rcl/rcl -o docs_build/out -d docs_build/work
 
 ## 1. 런타임 스위치
 
-모두 기본으로 꺼져 있다. 스위치를 모두 끄면 동작은 원본 Jazzy와 같고, 3절의 기본 동작 변경만 적용된다.
+모두 기본으로 꺼져 있다. 스위치를 모두 끄면 동작은 원본과 같고, 3절의 기본 동작 변경만 적용된다. RMW는 `RMW_IMPLEMENTATION`으로 정한다. 정하지 않으면 원본처럼 Fast DDS로 돈다.
 
-| 변수 | 기본 | 켜는 것 | rmw_zenoh_cpp(1등급, 기본) | rmw_cyclonedds_cpp(1등급) |
+| 변수 | 기본 | 켜는 것 | rmw_zenoh_cpp(권장) | rmw_cyclonedds_cpp |
 | --- | --- | --- | --- | --- |
 | `ROS_EXECUTOR_CORE=1` | 꺼짐 | rclcpp·rclpy의 `SingleThreadedExecutor`, `MultiThreadedExecutor`(`rclcpp::spin` 포함)를 rcl_executor core로 돌린다. 실행 순서는 원본 rclcpp wait set과 같다. executor를 만들 때 읽는다 | 지원 | 지원 |
+
+rviz에만 적용되는 변수는 다음과 같다. RMW와 관계없다.
+
+| 변수 | 켜는 것 |
+| --- | --- |
+| `RVIZ_SKIP_HIDDEN_PANELS=1` | 가려진 탭이나 최소화한 창의 Image, Camera 패널은 영상을 GPU에 올리지 않는다. 다시 보이면 마지막 영상을 그린다 |
+| `RVIZ_AUTO_POINT_STRIDE=1` | 프레임이 느려지면 GPU로 그리는 점군의 점을 최대 16개마다 하나까지 줄이고, 빨라지면 되돌린다 |
+| `RVIZ_POINT_CLOUD_GEOMETRY_SHADER=1` | Squares, Flat Squares, Spheres, Boxes를 geometry shader로 그린다 |
+| `RVIZ_LATENCY_LOG=<파일>` | 영상과 점군이 GPU에 닿을 때의 지연(현재 시각에서 header stamp를 뺀 값, us)을 파일에 적는다. 측정용이다 |
 
 ## 2. 패키지별 새 API
 
@@ -31,7 +40,7 @@ rosdoc2 build -p src/ros2/rcl/rcl -o docs_build/out -d docs_build/work
 
 ### 2.1 rcl
 
-`rcl/guard_condition.h`, `rcl/subscription.h`, `rcl/service.h`, `rcl/client.h`, `rcl/event.h`, `rcl/timer.h`에 더했다. 모두 Jazzy에 없다.
+`rcl/guard_condition.h`, `rcl/subscription.h`, `rcl/service.h`, `rcl/client.h`, `rcl/event.h`, `rcl/timer.h`에 더했다. `rcl_timer_set_on_schedule_change_callback`은 원본 소스에도 들어왔다(rcl#1352). 나머지는 Jazzy에 없다.
 
 | 함수 | 용도 |
 | --- | --- |
@@ -132,6 +141,8 @@ output_bags:
 | --- | --- | --- |
 | PointCloud2 display의 Style `Depth Fade Points` | 깊이에 따라 흐려지는 점을 GPU에서 cloud 바이트로 그린다 | Jazzy에 없음 |
 | PointCloud2 display의 `Size Field`와 하위 `Min Scale`, `Max Scale`, `Autocompute Value Bounds`, `Min Value`, `Max Value` | 필드 값으로 점 크기를 바꾼다. GPU로 그릴 때(Points, Squares, Flat Squares, Spheres, Depth Fade Points)만 적용된다. 소프트웨어 렌더러에서는 적용되지 않는다 | Jazzy에 없음 |
+| PointCloud2 display의 `Point Stride` | 점을 N개마다 하나만 그린다(1이면 전부). GPU로 그릴 때만 적용된다 | Jazzy에 없음 |
+| Image, Camera display의 `Downsample`(Off, Nearest, Box)과 하위 `Max Texture Width` | 8비트 mono, RGB, RGBA 영상을 패널보다 작아지지 않는 정수 배율로 줄인 뒤 GPU에 올린다. 기본은 Off다 | Jazzy에 없음 |
 | Image display의 `Linear input` | Bayer 영상을 linear light로 보고 sRGB로 표시한다. Bayer 영상을 받을 때만 보인다 | Jazzy에 없음 |
 
 ## 3. 켜지 않아도 바뀌는 동작
@@ -148,7 +159,9 @@ output_bags:
 | rclpy executor | SIGINT로 context가 꺼지는 경쟁에서 `RCLError` 대신 `ExternalShutdownException`으로 끝난다. rolling의 task·future 수정(예외 전파, wake callback 누적)을 옮겼다. `EventsExecutor`가 `(msg, info)` callback에 두 인자를 넘긴다 | Ctrl-C 종료가 일정하다. `spin_until_future_complete` 반복 호출이 callback을 쌓지 않는다 |
 | rclpy sim time | `/clock` 구독이 자기 callback group을 쓴다 | `MultiThreadedExecutor`에서 callback이 도는 동안에도 ROS time이 진행한다 |
 | rclpy take, publish | 직전 take가 100 us 이상 걸린 구독은 C 단계 take 동안 GIL을 놓는다. 발행은 rcl에 넘기는 동안 GIL을 놓는다 | 큰 메시지를 주고받는 동안 다른 Python 스레드가 덜 막힌다 |
-| rmw_zenoh_cpp | apt 바이너리(0.2.10)보다 새 원본 jazzy 소스를 빌드한다. 엔티티 삭제 중 교착(rmw_zenoh#994) 수정이 들어 있다 | 엔티티를 지울 때 멈추지 않는다 |
+| rcl | 노드의 타입 목록을 잠금으로 보호한다(열린 PR rcl#1384) | 여러 스레드가 서비스나 클라이언트를 동시에 만들고 지워도 메모리가 깨지지 않는다 |
+| rmw_zenoh_cpp | 엔티티 삭제 중 교착(rmw_zenoh#994)과 잘못된 서비스 데이터에 abort하던 것(rmw_zenoh#1095)을 고쳤다 | 엔티티를 지울 때 멈추지 않는다. 잘못된 데이터를 받아도 죽지 않는다 |
+| rmw_zenoh_cpp | 설정이 기본값이면 같은 컴퓨터의 노드끼리 TCP 대신 Unix 소켓으로 통신한다. 소켓 파일은 `$XDG_RUNTIME_DIR`(없으면 `/tmp`)에 `rmw_zenoh_<PID>_<번호>.sock`으로 생긴다. 소켓을 열 수 없는 상대(다른 컴퓨터, 사용자, 컨테이너)와는 TCP를 쓴다. `ZENOH_RUNTIME`을 정하지 않으면 스레드 수를 줄인 값을 쓴다 | 설정을 바꿀 필요가 없다. `listen/endpoints`를 직접 정하면 그 값을 그대로 쓴다 |
 | rmw_cyclonedds | KEEP_ALL 구독에 callback 등록 전 도착한 메시지 수를 줄이지 않는다 | events 계열 executor가 등록 전 메시지를 놓치지 않는다 |
 | rmw_cyclonedds | 4바이트보다 짧은 직렬화 데이터를 오류로 돌려준다. C 시퀀스를 역직렬화할 때 다시 초기화하지 않고 크기만 바꾼다 | 짧은 버퍼에서 죽지 않고, 메시지마다 메모리가 새지 않는다 |
 | `ros2 topic echo`, `hz`의 `--filter` | 식을 `eval()` 대신 허용 목록 검사기로 평가한다(CVE-2024-42002) | 메시지 필드, 문자열과 리스트 메서드, 일부 내장 함수만 쓸 수 있다. 그 밖의 식은 `ValidationException`으로 거부한다 |
@@ -164,12 +177,34 @@ output_bags:
 | cv_bridge | Python byte swap이 numpy 2에서 동작한다 | numpy 2에서 big-endian 영상 변환이 된다 |
 | tf2_sensor_msgs | 점군을 변환할 때 입력의 `point_step`을 유지한다 | PCL 방식으로 패딩된 점군(PointXYZI 등)을 변환할 수 있다. 원본은 `AssertionError`로 실패한다 |
 
+### Lyrical에서 다른 것
+
+위 표는 Jazzy를 기준으로 적었다. 다음은 Lyrical 원본에 이미 들어 있어서, Lyrical에서는 원본과 차이가 없다.
+
+| 대상 | 내용 |
+| --- | --- |
+| rclcpp 구독 loan | 마지막 `shared_ptr`가 사라질 때 돌려준다(rclcpp#3280) |
+| rclpy | `Future.add_done_callback`의 `unique`, task 예외 전파(rclpy#1643), wake callback 누적(rclpy#1702), `EventsExecutor`의 `(msg, info)` callback(rclpy#1777) |
+| rmw_zenoh_cpp | 엔티티 삭제 중 교착(rmw_zenoh#994) |
+| rmw_cyclonedds | KEEP_ALL 구독의 메시지 수, 짧은 직렬화 데이터 검사, C 시퀀스 역직렬화 |
+| `ros2 topic hz`, `bw` | 발행자에 맞춘 QoS, `hz`의 EventsExecutor. `ros2topic.api.sensor_qos_matching_publishers`는 Lyrical에 없다 |
+| rosbag2 | `wstring` 필드가 있는 타입의 정의 저장 |
+| cv_bridge | numpy 2의 byte swap |
+| tf2_sensor_msgs | 입력의 `point_step` 유지 |
+
+Lyrical에만 있는 수정은 다음과 같다.
+
+| 대상 | 바뀐 것 | 사용자가 볼 수 있는 것 |
+| --- | --- | --- |
+| rclcpp 시계 스레드 | 돌기 시작하기 전에 온 종료 요청을 잃지 않는다(rclcpp#2962) | 노드를 만들자마자 지워도 멈추지 않는다 |
+| rosbag2 녹화 | 토픽 이름을 펼친 뒤에 고른다 | `ros2 bag record --topics chatter`처럼 `/` 없이 적은 토픽도 녹화된다 |
+
 ## 4. 주의할 점
 
 - `ROS_EXECUTOR_CORE=1`이면 core가 guard condition의 on-trigger callback과 timer의 on-reset·schedule-change callback 칸을 쓴다. 이 칸에 사용자 callback을 따로 걸면 executor에 있는 동안 덮인다. 구독·service·client·QoS 이벤트의 callback은 2.1의 executor 칸을 써서 함께 불린다.
 - 수 MB 영상이나 점군을 한 프로세스에서 계속 주고받으면 glibc malloc이 해제한 큰 블록을 커널에 돌려주고, 다음 메시지가 그 페이지에서 page fault를 다시 낸다. CPU가 크게 늘면 프로세스 환경에 `GLIBC_TUNABLES=glibc.malloc.mmap_threshold=33554432:glibc.malloc.trim_threshold=268435456`처럼 두 값을 함께 준다. FHD rgb8 영상 30 Hz를 rclpy로 구독하면 이 설정으로 page fault가 20초에 약 270만 번에서 4번으로, 구독 프로세스의 CPU가 약 3분의 1로 줄고 RSS는 약 24 MiB 는다. 같은 조건의 rclcpp 구독과 발행자는 기본 설정에서도 page fault가 없어 차이가 없다. 둘 중 하나만 주면 glibc의 동적 조정이 꺼져 더 나빠질 수 있다. overlay는 원본처럼 `mallopt`를 부르지 않는다.
-- rmw_cyclonedds_cpp로 수 MB 메시지를 같은 호스트에서 주고받을 때 Cyclone DDS의 기본 설정은 두 가지 손해를 낸다. 첫째, Cyclone은 여러 네트워크 인터페이스 가운데 하나를 임의로 고르고 데이터에도 multicast를 쓴다. 한 토픽에 구독자가 둘 이상이면 그 multicast가 고른 인터페이스의 선으로 나간다. 1 GbE에서 FHD rgb8 영상(6.2 MB) 발행 한 번이 43~54 ms였고 30 Hz가 17.5~20 Hz로 떨어졌다. `CYCLONEDDS_URI`에 `<General><AllowMulticast>spdp</AllowMulticast></General>`을 주면 데이터는 unicast로 가고 발행이 약 4~5 ms다. 둘째, 기본 소켓 수신 버퍼(커널 기본 1 MiB)로는 큰 메시지의 조각이 넘쳐 메시지째 잃는다. 같은 영상 네 대를 한 프로세스가 구독하면 3분의 2쯤만 받았다. `net.core.rmem_max`를 32 MiB 이상으로 올리고 `<Internal><SocketReceiveBufferSize min="16MB"/></Internal>`을 함께 주면 99%를 받았다. `<General><MaxMessageSize>65500B</MaxMessageSize></General>`을 더하면 조각 수가 줄어 발행이 약 2.4 ms, 모든 노드의 CPU가 약 3분의 1 준다. rmw_cyclonedds_cpp는 `rmem_max`가 낮으면 경고한다.
-- 이 문서의 "Jazzy에 없음" API를 쓰면 코드가 개편 overlay에 의존한다. 원본 `/opt/ros/jazzy`만으로는 빌드되지 않고, overlay로 빌드한 바이너리는 원본 위에서 심볼을 찾지 못한다.
+- rmw_cyclonedds_cpp로 수 MB 메시지를 같은 호스트에서 주고받을 때 Cyclone DDS의 기본 설정은 두 가지 손해를 낸다. 첫째, Cyclone은 여러 네트워크 인터페이스 가운데 하나를 임의로 고르고 데이터에도 multicast를 쓴다. 한 토픽에 구독자가 둘 이상이면 그 multicast가 고른 인터페이스의 선으로 나간다. 1 GbE에서 FHD rgb8 영상(6.2 MB) 발행 한 번이 43~54 ms였고 30 Hz가 17.5~20 Hz로 떨어졌다. `CYCLONEDDS_URI`에 `<General><AllowMulticast>spdp</AllowMulticast></General>`을 주면 데이터는 unicast로 가고 발행이 약 4~5 ms다. 둘째, 기본 소켓 수신 버퍼(커널 기본 1 MiB)로는 큰 메시지의 조각이 넘쳐 메시지째 잃는다. 같은 영상 네 대를 한 프로세스가 구독하면 3분의 2쯤만 받았다. `net.core.rmem_max`를 32 MiB 이상으로 올리고 `<Internal><SocketReceiveBufferSize min="16MB"/></Internal>`을 함께 주면 99%를 받았다. `<General><MaxMessageSize>65500B</MaxMessageSize></General>`을 더하면 조각 수가 줄어 발행이 약 2.4 ms, 모든 노드의 CPU가 약 3분의 1 준다. rmw_cyclonedds_cpp는 `rmem_max`가 8388608보다 작으면 경고한다.
+- 이 문서의 "Jazzy에 없음" API를 쓰면 코드가 개편 overlay에 의존한다. 원본 `/opt/ros/<배포판>`만으로는 빌드되지 않고, overlay로 빌드한 바이너리는 원본 위에서 심볼을 찾지 못한다.
 - 반대로 원본 헤더로 빌드한 기존 바이너리는 다시 빌드하지 않아도 overlay 위에서 돈다(ABI 유지). 이런 바이너리는 원본 loan 수명 규칙을 따른다.
-- numpy 2를 쓰면 cv_bridge를 numpy 2 헤더로 빌드해야 한다(`--cmake-args -DPython3_NumPy_INCLUDE_DIR=<numpy 2의 include 경로>`). numpy 1.26 헤더로 빌드한 cv_bridge는 numpy 2에서 import할 때 죽는다.
+- Jazzy에서 numpy 2를 쓰면 cv_bridge를 numpy 2 헤더로 빌드해야 한다(`--cmake-args -DPython3_NumPy_INCLUDE_DIR=<numpy 2의 include 경로>`). numpy 1.26 헤더로 빌드한 cv_bridge는 numpy 2에서 import할 때 죽는다.
 - rmw_zenoh_cpp는 원본에도 deadline·liveliness·incompatible QoS 이벤트가 없고 모든 QoS 조합을 호환으로 본다. 개편이 이 차이를 바꾸지 않았다.
