@@ -43,6 +43,7 @@ rosdoc2 build -p src/ros2/rcl/rcl -o docs_build/out -d docs_build/work
 - 함수는 엔티티별 헤더에 선언되어 있다. 예: `rcl/guard_condition.h`, `rcl/subscription.h`, `rcl/timer.h`.
 - guard condition의 콜백 등록 전에 발생한 trigger는 등록 시 전달된다. rmw가 직접 trigger하는 graph guard condition에는 콜백이 호출되지 않는다.
 - executor용 콜백은 `rcl_*_set_on_new_*_callback`으로 등록한 사용자 콜백을 덮어쓰지 않는다. 두 콜백이 모두 호출된다.
+- executor는 처리하지 않은 알림을 엔티티에 반납할 수 있다. 콜백에 `NULL`, `user_data`에 알림 수(`size_t`)의 주소를 지정한다. 이 호출은 등록된 콜백을 제거하지 않으며, 반납한 알림은 등록된 콜백이나 다음에 등록하는 콜백에 전달된다.
 - timer의 일정 변경 콜백은 시간 점프와 ROS time의 활성화, 비활성화 시 호출된다. 이 경우 on-reset 콜백은 호출되지 않는다.
 
 ### 2.2 rcl_executor

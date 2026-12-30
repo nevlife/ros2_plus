@@ -53,10 +53,17 @@
 - `rclcpp`: 구독 loan을 마지막 `shared_ptr`의 해제 시점에 반납(rclcpp#3280)
 - `rclcpp`: timer가 있는 waitable의 알림 누락
 - `rclcpp`: executor 등록 중 context가 종료되면 spin이 종료되지 않던 오류
+- `rclcpp`: 상호 배타 콜백 그룹에서 일부 콜백이 실행되지 않던 오류(rclcpp#2702)
+- `rclcpp`: `ParameterEventHandler`의 콜백이 자신을 제거하면 발생하던 비정상 종료(rclcpp#3480, rclcpp#3357)
+- `rclcpp`: intra-process 발행자의 삭제와 구독 추가가 겹치면 발생하던 교착(rclcpp#3478, rclcpp#3509)
+- `rclcpp`: `get_graph_event()`가 실패한 노드를 삭제하면 발생하던 비정상 종료(rclcpp#3482)
+- `rclcpp`: sim time에서 첫 `/clock` 전에 `EventsCBGExecutor`가 종료되지 않던 오류(rclcpp#3500)
 - `rclcpp`(Lyrical): 노드를 생성한 직후 삭제하면 멈추던 오류(rclcpp#2962)
 - `rclcpp_action`: 서버가 보유한 goal ID의 요청에 의한 비정상 종료(rclcpp#3120)
 - `rclpy`: SIGINT 이후 spin이 멈추거나 `RCLError`가 발생하던 오류
 - `rclpy`: executor의 task와 future 오류(rclpy#1718, #1702, #1643, #1662, #1669)
+- `rclpy`: 취소 요청에 goal이 여러 개이면 일부 goal의 cancel 콜백을 호출하지 않던 오류(rclpy#1804)
+- `rclpy`: `ParameterEventHandler`의 콜백이 다른 콜백을 추가하거나 제거하면 발생하던 교착(rclpy#1806)
 - `rclpy`: sim time에서 콜백을 실행하는 동안 ROS time이 멈추던 오류(rclpy#792), `EventsExecutor`의 `(msg, info)` 콜백 인자
 - `rmw_cyclonedds_cpp`: `KEEP_ALL` 구독의 콜백 등록 전 메시지 수를 0으로 전달하던 오류
 - `rmw_cyclonedds_cpp`: 짧은 직렬화 데이터에 의한 비정상 종료(rmw_cyclonedds#625), 역직렬화의 메모리 누수(rmw_cyclonedds#634), waitset 재생성 시 이벤트 분리(rmw_cyclonedds#632)
@@ -68,9 +75,14 @@
 - `ros2topic`: `--filter`의 임의 코드 실행(CVE-2024-42002)
 - `rosbag2`: 다른 디렉터리에서 녹화한 bag의 `bag_size`, `wstring` 필드가 있는 타입의 정의 저장
 - `rosbag2`(Lyrical): `/`가 없는 토픽을 녹화하지 않던 오류
+- `rosbag2`: 토픽을 찾는 동안 녹화를 종료하면 발생하던 오류(rosbag2#2589)
+- `rosbag2`(Lyrical): 오래된 파일을 삭제하는 녹화에서, 삭제된 파일의 압축 파일이 남던 오류(rosbag2#2596)
 - `rviz`: 종료 시 해제된 메모리 접근, 크기가 맞지 않는 map update의 메모리 손상, swatch 누수(rviz#1843)
 - `rviz`: 구독을 삭제한 디스플레이가 콜백을 받던 오류
+- `rviz`: Image와 Camera 디스플레이를 삭제해도 남던 렌더링 리소스(rviz#1885)
+- `rviz`: LaserScan 디스플레이를 초기화해도 남던 시간 허용 오차(rviz#1700)
 - `tf2_sensor_msgs`: PCL 방식으로 패딩된 점군을 변환하면 `AssertionError`가 발생하던 오류
+- `tf2_ros_py`(Jazzy): `spin_thread`를 사용하는 노드를 다른 executor에서도 실행하면 TF 수신이 중단되던 오류(geometry2#1057)
 - `zenoh_security_tools`: 발행을 금지한 토픽을 차단하지 않던 오류(rmw_zenoh#1007)
 
 ## 워크플로
